@@ -42,6 +42,27 @@ class AccountMove(models.Model):
 
     def action_post(self):
         result = super().action_post()
+        direct_refunds = self.filtered(
+            lambda move: move.state == 'posted'
+            and move.move_type == 'out_refund'
+            and move.reversed_entry_id
+            and not move.sab_created_from_stock_return
+            and not move.sab_replacement_invoice_ids
+            and move.company_id.sab_auto_return_on_direct_credit_note
+        )
+        for credit_note in direct_refunds:
+            try:
+                with self.env.cr.savepoint():
+                    credit_note.sudo()._sab_create_return_for_direct_credit_note()
+            except Exception as error:
+                _logger.exception(
+                    'Could not create stock return for direct credit note %s',
+                    credit_note.display_name,
+                )
+                credit_note.sudo().message_post(body=_(
+                    'Automatic stock return was not completed for this credit note: %s',
+                    error,
+                ))
         replacement_moves = self.filtered(
             lambda move: move.state == 'posted'
             and move.move_type in ('out_invoice', 'in_invoice')
@@ -67,6 +88,73 @@ class AccountMove(models.Model):
                     error,
                 ))
         return result
+
+    def _sab_create_return_for_direct_credit_note(self):
+        """Return the delivered quantities explicitly credited by a direct refund."""
+        self.ensure_one()
+        original = self.reversed_entry_id
+        if original.move_type != 'out_invoice' or original.state != 'posted':
+            return
+        picking_model = self.env['stock.picking'].sudo().with_company(self.company_id)
+        if picking_model.search([('sab_credit_note_id', '=', self.id), ('state', '!=', 'cancel')], limit=1):
+            return
+
+        allocations = defaultdict(dict)
+        for line in self.invoice_line_ids.filtered(
+            lambda item: item.product_id and item.display_type in (False, 'product')
+            and item.product_id.type != 'service'
+        ):
+            if not line.sale_line_ids:
+                continue
+            source_uom = line.product_uom_id or line.product_id.uom_id
+            remaining = abs(line.quantity)
+            for sale_line in line.sale_line_ids:
+                order_uom = sale_line.product_uom_id
+                requested = source_uom._compute_quantity(remaining, order_uom, round=False)
+                moves = sale_line.move_ids.filtered(
+                    lambda move: move.state == 'done'
+                    and not move.origin_returned_move_id
+                    and move.picking_id.state == 'done'
+                    and move.picking_id.picking_type_code == 'outgoing'
+                ).sorted(lambda move: (move.date, move.id))
+                for source_move in moves:
+                    already_returned = sum(
+                        ret.uom_id._compute_quantity(ret.quantity, order_uom, round=False)
+                        for ret in source_move.returned_move_ids if ret.state == 'done'
+                    )
+                    available = max(0.0, source_move.uom_id._compute_quantity(source_move.quantity, order_uom, round=False) - already_returned)
+                    take = min(requested, available)
+                    if order_uom.is_zero(take):
+                        continue
+                    qty = order_uom._compute_quantity(take, source_move.uom_id, round=False)
+                    allocations[source_move.picking_id][source_move] = allocations[source_move.picking_id].get(source_move, 0.0) + qty
+                    requested -= take
+                    if order_uom.is_zero(requested):
+                        break
+                if not order_uom.is_zero(requested):
+                    raise UserError(_('The credited quantity for %s exceeds delivered stock.', line.product_id.display_name))
+                remaining = 0.0
+
+        created = picking_model.browse()
+        for source_picking, source_allocations in allocations.items():
+            return_picking = source_picking._create_return()
+            for return_move in return_picking.move_ids:
+                quantity = source_allocations.get(return_move.origin_returned_move_id)
+                if not quantity:
+                    return_move.unlink()
+                else:
+                    return_move.product_uom_qty = quantity
+            return_picking.write({'sab_credit_note_id': self.id, 'origin': _('%s / %s', source_picking.name, self.name)})
+            return_picking.action_confirm()
+            return_picking.action_assign()
+            for move in return_picking.move_ids.filtered(lambda item: item.state not in ('done', 'cancel')):
+                move.quantity = source_allocations[move.origin_returned_move_id]
+            result = return_picking.with_context(skip_backorder=True, skip_zero_demand_check=True).button_validate()
+            if isinstance(result, dict) or return_picking.state != 'done':
+                raise UserError(_('Odoo requires a manual stock operation to complete return %s.', return_picking.name))
+            created |= return_picking
+        if created:
+            self.message_post(body=_('Automatic stock return(s) validated: %s.', ', '.join(created.mapped('name'))))
 
     def _sab_reconcile_stock_to_replacement_invoice(self):
         """Return only completed stock quantity exceeding a replacement invoice."""

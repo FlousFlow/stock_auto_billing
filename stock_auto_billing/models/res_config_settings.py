@@ -29,6 +29,9 @@ class ResConfigSettings(models.TransientModel):
     sab_auto_validate_customer_return_on_credit_note = fields.Boolean(
         related='company_id.sab_auto_validate_customer_return_on_credit_note', readonly=False,
     )
+    sab_auto_return_on_direct_credit_note = fields.Boolean(
+        related='company_id.sab_auto_return_on_direct_credit_note', readonly=False,
+    )
     sab_auto_bill_receipt = fields.Boolean(
         related='company_id.sab_auto_bill_receipt', readonly=False,
     )

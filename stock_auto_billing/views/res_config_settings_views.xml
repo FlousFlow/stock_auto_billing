@@ -42,6 +42,10 @@
                                  help="After Odoo Reverse and Modify, return only completed delivery quantities exceeding the posted replacement invoice.">
                             <field name="sab_auto_validate_customer_return_on_credit_note"/>
                         </setting>
+                        <setting id="sab_auto_return_on_direct_credit_note"
+                                 help="Create and validate a stock return when a customer credit note is posted directly from an invoice.">
+                            <field name="sab_auto_return_on_direct_credit_note"/>
+                        </setting>
                         <setting id="sab_reduce_ordered_qty_on_return"
                                  help="Reduce the sale order line ordered quantity by the returned quantity when a customer return is credited.">
                             <field name="sab_reduce_ordered_qty_on_return"/>

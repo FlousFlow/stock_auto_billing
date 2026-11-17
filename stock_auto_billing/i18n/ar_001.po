@@ -779,3 +779,20 @@ msgstr "اعتماد الاستلامات عند تأكيد أوامر الشر�
 #: model:ir.model.fields,field_description:stock_auto_billing.field_stock_picking__sab_replacement_invoice_id
 msgid "Replacement Invoice or Bill"
 msgstr "الفاتورة البديلة"
+
+#. module: stock_auto_billing
+#: model:ir.model.fields,help:stock_auto_billing.field_res_company__sab_auto_return_on_direct_credit_note
+#: model:ir.model.fields,help:stock_auto_billing.field_res_config_settings__sab_auto_return_on_direct_credit_note
+msgid "Create and validate a customer return when a posted credit note is created directly from a customer invoice."
+msgstr "إنشاء واعتماد مرتجع للعميل عند ترحيل إشعار دائن مُنشأ مباشرة من فاتورة عميل."
+
+#. module: stock_auto_billing
+#: model_terms:ir.ui.view,arch_db:stock_auto_billing.res_config_settings_view_form_auto_billing
+msgid "Create and validate a stock return when a customer credit note is posted directly from an invoice."
+msgstr "إنشاء واعتماد مرتجع مخزني عند ترحيل إشعار دائن للعميل مُنشأ مباشرة من فاتورة."
+
+#. module: stock_auto_billing
+#: model:ir.model.fields,field_description:stock_auto_billing.field_res_company__sab_auto_return_on_direct_credit_note
+#: model:ir.model.fields,field_description:stock_auto_billing.field_res_config_settings__sab_auto_return_on_direct_credit_note
+msgid "Return Stock on Direct Customer Credit Notes"
+msgstr "إرجاع المخزون عند إشعارات الدائن المباشرة للعملاء"

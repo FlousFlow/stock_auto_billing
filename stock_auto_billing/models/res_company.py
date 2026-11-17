@@ -52,6 +52,12 @@ class ResCompany(models.Model):
              'only completed delivery quantity exceeding the posted replacement invoice.',
         default=False,
     )
+    sab_auto_return_on_direct_credit_note = fields.Boolean(
+        string='Return Stock on Direct Customer Credit Notes',
+        help='Create and validate a customer return when a posted credit note is '
+             'created directly from a customer invoice.',
+        default=True,
+    )
     # --- تفعيل إنشاء فاتورة مورد تلقائياً بعد اعتماد الاستلام المرتبط بأمر شراء ---
     sab_auto_bill_receipt = fields.Boolean(
         string='Automatic Vendor Bills',
