@@ -45,6 +45,10 @@ class AccountMove(models.Model):
         direct_refunds = self.filtered(
             lambda move: move.state == 'posted'
             and move.move_type == 'out_refund'
+            # An explicit discount must not trigger a stock return. The
+            # classification addon is optional, so preserve the legacy
+            # behavior for records where its field is not available yet.
+            and getattr(move, 'ff_credit_note_type', False) in (False, 'product_return')
             and move.reversed_entry_id
             and not move.sab_created_from_stock_return
             and not move.sab_replacement_invoice_ids
