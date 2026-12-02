@@ -62,6 +62,11 @@ All settings are **per-company** (each company can enable/disable independently)
 * **Reconcile Vendor Stock on Replacement Bill** — when one posted vendor bill is
   reversed using Odoo's standard **Reverse and Modify** and the replacement bill is
   posted, return only the excess completed receipt quantity (default off).
+* **Return Stock on Direct Vendor Credit Notes** — create an idempotent vendor
+  return transfer when a linked product credit note is posted directly from a
+  vendor bill. Untracked products are returned automatically when fully available;
+  lot- or serial-tracked products remain in a confirmed transfer for physical lot
+  selection and validation (default off).
 * **Reduce Order Quantity on Customer Return** — after a customer return is
   credited, the sale order line ordered quantity is reduced by the returned
   quantity (default on). Keeps the order net quantity consistent with the

@@ -53,6 +53,9 @@ class ResConfigSettings(models.TransientModel):
     sab_auto_validate_vendor_return_on_credit_note = fields.Boolean(
         related='company_id.sab_auto_validate_vendor_return_on_credit_note', readonly=False,
     )
+    sab_auto_return_vendor_on_direct_credit_note = fields.Boolean(
+        related='company_id.sab_auto_return_vendor_on_direct_credit_note', readonly=False,
+    )
     sab_reduce_ordered_qty_on_return = fields.Boolean(
         related='company_id.sab_reduce_ordered_qty_on_return', readonly=False,
     )

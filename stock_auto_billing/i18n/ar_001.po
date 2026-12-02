@@ -796,3 +796,44 @@ msgstr "إنشاء واعتماد مرتجع مخزني عند ترحيل إشع
 #: model:ir.model.fields,field_description:stock_auto_billing.field_res_config_settings__sab_auto_return_on_direct_credit_note
 msgid "Return Stock on Direct Customer Credit Notes"
 msgstr "إرجاع المخزون عند إشعارات الدائن المباشرة للعملاء"
+
+#. module: stock_auto_billing
+#: model:ir.model.fields,field_description:stock_auto_billing.field_res_company__sab_auto_return_vendor_on_direct_credit_note
+#: model:ir.model.fields,field_description:stock_auto_billing.field_res_config_settings__sab_auto_return_vendor_on_direct_credit_note
+msgid "Return Stock on Direct Vendor Credit Notes"
+msgstr "إرجاع المخزون عند إشعارات الدائن المباشرة للموردين"
+
+#. module: stock_auto_billing
+#: model:ir.model.fields,help:stock_auto_billing.field_res_company__sab_auto_return_vendor_on_direct_credit_note
+#: model:ir.model.fields,help:stock_auto_billing.field_res_config_settings__sab_auto_return_vendor_on_direct_credit_note
+msgid "Create a vendor return when a product-return credit note is posted directly from a vendor bill. Tracked products require manual lot selection and validation in the generated transfer."
+msgstr "إنشاء مرتجع للمورد عند ترحيل إشعار دائن للمنتجات مباشرة من فاتورة المورد. تتطلب المنتجات المتتبعة اختيار التشغيلة واعتماد التحويل يدوياً."
+
+#. module: stock_auto_billing
+#: model_terms:ir.ui.view,arch_db:stock_auto_billing.res_config_settings_view_form_auto_billing
+msgid "Create a vendor return when a product-return credit note is posted directly from a vendor bill. Tracked products require manual lot selection and validation."
+msgstr "إنشاء مرتجع للمورد عند ترحيل إشعار دائن للمنتجات مباشرة من فاتورة المورد. تتطلب المنتجات المتتبعة اختيار التشغيلة واعتماد التحويل يدوياً."
+
+#. module: stock_auto_billing
+#. odoo-python
+#: code:addons/stock_auto_billing/models/account_move.py:0
+msgid "Vendor return transfer(s) created: %s."
+msgstr "تم إنشاء تحويل/تحويلات مرتجع المورد: %s."
+
+#. module: stock_auto_billing
+#. odoo-python
+#: code:addons/stock_auto_billing/models/account_move.py:0
+msgid "This transfer was created from a vendor credit note. Select the physically returned lot or serial numbers, then validate the transfer."
+msgstr "تم إنشاء هذا التحويل من إشعار دائن للمورد. اختر التشغيلات أو الأرقام التسلسلية المرتجعة فعلياً ثم اعتمد التحويل."
+
+#. module: stock_auto_billing
+#. odoo-python
+#: code:addons/stock_auto_billing/models/account_move.py:0
+msgid "Vendor credit note line for %s is not linked to its purchase order line."
+msgstr "بند إشعار الدائن للصنف %s غير مرتبط ببند أمر الشراء."
+
+#. module: stock_auto_billing
+#. odoo-python
+#: code:addons/stock_auto_billing/models/account_move.py:0
+msgid "The credited quantity for %s exceeds the received quantity that has not already been returned."
+msgstr "كمية إشعار الدائن للصنف %s تتجاوز الكمية المستلمة التي لم يسبق إرجاعها."

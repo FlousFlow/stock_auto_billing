@@ -84,6 +84,10 @@
                                  help="After Odoo Reverse and Modify, return only completed receipt quantities exceeding the posted replacement bill.">
                             <field name="sab_auto_validate_vendor_return_on_credit_note"/>
                         </setting>
+                        <setting id="sab_auto_return_vendor_on_direct_credit_note"
+                                 help="Create a vendor return when a product-return credit note is posted directly from a vendor bill. Tracked products require manual lot selection and validation.">
+                            <field name="sab_auto_return_vendor_on_direct_credit_note"/>
+                        </setting>
                     </block>
                 </app>
             </xpath>

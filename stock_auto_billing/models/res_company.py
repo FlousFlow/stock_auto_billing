@@ -103,6 +103,13 @@ class ResCompany(models.Model):
              'completed receipt quantity exceeding the posted replacement bill.',
         default=False,
     )
+    sab_auto_return_vendor_on_direct_credit_note = fields.Boolean(
+        string='Return Stock on Direct Vendor Credit Notes',
+        help='Create a vendor return when a product-return credit note is posted '
+             'directly from a vendor bill. Tracked products require manual lot '
+             'selection and validation in the generated transfer.',
+        default=False,
+    )
     # --- تقليل كمية الطلب في أمر البيع بمقدار الكمية المرتجعة بعد المرتجع ---
     sab_reduce_ordered_qty_on_return = fields.Boolean(
         string='Reduce Order Quantity on Customer Return',

@@ -2,7 +2,7 @@
 # --- تعريف موديول الفوترة التلقائية على اعتماد الحركات المخزنية ---
 {
     'name': 'Stock Auto Billing',
-    'version': '20.0.6.0.4',
+    'version': '20.0.6.0.5',
     'category': 'Inventory/Inventory',
     'summary': 'Automatically bill orders and stock pickings with duplicate-safe accounting links',
     'description': """
@@ -16,6 +16,8 @@ returned:
 * Customer return validated    -> Customer Credit Note (returned quantities only).
 * Vendor receipt validated     -> Vendor Bill (received quantities only).
 * Return to vendor validated   -> Vendor Credit Note (returned quantities only).
+* Direct vendor product credit note posted -> Vendor Return transfer (tracked
+  products remain pending lot selection and validation).
 * Sales / purchase order confirmed -> Customer invoice / vendor bill (optional).
 * Sales / purchase order confirmed -> Delivery / receipt validation (optional).
 
