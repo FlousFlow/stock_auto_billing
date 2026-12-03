@@ -118,8 +118,7 @@ class AccountMove(models.Model):
     def _sab_create_return_for_direct_vendor_credit_note(self):
         """Create vendor returns for a directly posted vendor product credit note.
 
-        Tracked products stay in a confirmed transfer so an operator can select
-        the physically returned lots before validating the stock movement.
+        Tracked products are reserved from the earliest-expiring available lots.
         """
         self.ensure_one()
         original = self.reversed_entry_id
@@ -213,13 +212,20 @@ class AccountMove(models.Model):
             return_picking.action_confirm()
             created |= return_picking
 
-            if any(move.product_id.tracking for move in return_picking.move_ids):
-                # The standard return copy / confirmation may reserve an arbitrary
-                # lot. The credit note has no lot data, so release that reservation
-                # and let the operator select the physically returned lot.
+            tracked_moves = return_picking.move_ids.filtered(
+                lambda move: move.product_id.tracking in ('lot', 'serial')
+            )
+            if tracked_moves:
+                # Reserve exact lots in FEFO order so this does not depend on the
+                # product category's removal strategy or on an arbitrary reservation.
                 return_picking.move_ids._do_unreserve()
-                manual_lot_pickings |= return_picking
-                continue
+                fully_reserved = all(
+                    self._sab_reserve_move_fefo(move) for move in tracked_moves
+                )
+                if not fully_reserved:
+                    return_picking.move_ids._do_unreserve()
+                    manual_lot_pickings |= return_picking
+                    continue
 
             return_picking.action_assign()
             active_moves = return_picking.move_ids.filtered(
@@ -244,9 +250,52 @@ class AccountMove(models.Model):
             ))
         if manual_lot_pickings:
             manual_lot_pickings.message_post(body=_(
-                'This transfer was created from a vendor credit note. Select the '
-                'physically returned lot or serial numbers, then validate the transfer.'
+                'This vendor return could not reserve its full quantity from available '
+                'lots. It remains open for review; its quantity was not validated.'
             ))
+
+    def _sab_reserve_move_fefo(self, move):
+        """Reserve a tracked return move from earliest-expiring quants first."""
+        self.ensure_one()
+        Quant = self.env['stock.quant'].sudo().with_company(move.company_id)
+        quants = Quant.search([
+            ('product_id', '=', move.product_id.id),
+            ('location_id', 'child_of', move.location_id.id),
+            ('location_id.usage', '=', 'internal'),
+            ('lot_id', '!=', False),
+            ('company_id', '=', move.company_id.id),
+        ])
+        # Each quant is a physical source location. Reserve separately to retain
+        # the exact lot and location on the resulting stock move line.
+        quants = quants.filtered(lambda quant: quant.quantity > quant.reserved_quantity)
+        quants = quants.sorted(key=lambda quant: (
+            quant.lot_id.removal_date or quant.lot_id.expiration_date
+            or fields.Datetime.to_datetime('9999-12-31 23:59:59'),
+            quant.in_date or fields.Datetime.to_datetime('9999-12-31 23:59:59'),
+            quant.id,
+        ))
+
+        product_uom = move.product_id.uom_id
+        needed = move.uom_id._compute_quantity(
+            move.product_uom_qty, product_uom, rounding_method='HALF-UP'
+        )
+        for quant in quants:
+            if product_uom.is_zero(needed):
+                break
+            available = max(0.0, quant.quantity - quant.reserved_quantity)
+            take = min(needed, available)
+            if product_uom.is_zero(take):
+                continue
+            reserved = move._update_reserved_quantity(
+                take,
+                quant.location_id,
+                lot_id=quant.lot_id,
+                package_id=quant.package_id,
+                owner_id=quant.owner_id,
+                strict=True,
+            )
+            needed -= reserved
+        return product_uom.is_zero(needed)
 
     def _sab_create_return_for_direct_credit_note(self):
         """Return the delivered quantities explicitly credited by a direct refund."""
