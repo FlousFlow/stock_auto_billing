@@ -153,8 +153,8 @@ configuration settings and internal transfers.
 
 # Credit note classification integration
 
-When the `ff_credit_note_type` extension is installed, new direct customer
-credit notes classified as **Price Discount** do not create a stock return.
-Those classified as **Product Return** use the existing automatic return flow
-when enabled. Existing unclassified credit notes retain the prior behavior.
-Without the extension, the original behavior is preserved.
+When the `ff_credit_note_type` extension is installed, direct customer and
+vendor credit notes create a stock return only when **Product Return** is
+explicitly selected and the applicable company setting is enabled. Price
+Discount and unclassified notes do not create stock returns. Without the
+extension, the original behavior is preserved.

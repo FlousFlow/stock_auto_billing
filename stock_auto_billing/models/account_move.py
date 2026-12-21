@@ -40,15 +40,21 @@ class AccountMove(models.Model):
         copy=False,
     )
 
+    def _sab_is_product_credit_note(self):
+        self.ensure_one()
+        return (
+            "ff_credit_note_type" not in self._fields
+            or self.ff_credit_note_type == "product_return"
+        )
+
     def action_post(self):
         result = super().action_post()
         direct_refunds = self.filtered(
             lambda move: move.state == 'posted'
             and move.move_type == 'out_refund'
-            # An explicit discount must not trigger a stock return. The
-            # classification addon is optional, so preserve the legacy
-            # behavior for records where its field is not available yet.
-            and getattr(move, 'ff_credit_note_type', False) in (False, 'product_return')
+            # When classification is installed, only an explicit product
+            # return may create a stock movement.
+            and move._sab_is_product_credit_note()
             and move.reversed_entry_id
             and not move.sab_created_from_stock_return
             and not move.sab_replacement_invoice_ids
@@ -70,7 +76,7 @@ class AccountMove(models.Model):
         direct_vendor_refunds = self.filtered(
             lambda move: move.state == 'posted'
             and move.move_type == 'in_refund'
-            and getattr(move, 'ff_credit_note_type', False) in (False, 'product_return')
+            and move._sab_is_product_credit_note()
             and move.reversed_entry_id
             and not move.sab_created_from_stock_return
             and not move.sab_replacement_invoice_ids
